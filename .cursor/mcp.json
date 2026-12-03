@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "open-pencil": {
+      "command": "openpencil-mcp",
+      "env": {
+        "OPENPENCIL_MCP_ROOT": "\\\\wsl$\\Ubuntu-22.04\\home\\elbrus-1"
+      }
+    },
+    "calendar-1": {
+      "command": "node",
+      "args": ["\\\\wsl$\\Ubuntu-22.04\\home\\elbrus-1\\mcp\\calendar-1\\server.mjs"],
+      "env": {
+        "CALENDAR_API_URL": "http://127.0.0.1:8079/api.php"
+      }
+    }
+  }
+}

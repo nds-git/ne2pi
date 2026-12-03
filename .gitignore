@@ -1,0 +1,5 @@
+.env
+.env.*
+!.env.example
+/uploads/
+/mcp/calendar-1/node_modules/

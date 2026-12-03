@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f5f1"><title>Профили семьи — Рядом</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/profiles.css"><link rel="stylesheet" href="/profile-prompt.css">
+</head>
+<body>
+<div id="app" v-cloak>
+  <header class="topbar"><a class="brand" href="/"><span class="brand-mark">✳</span><span>Рядом<span class="brand-dot">.</span></span></a><div class="topbar-center"><span class="eyebrow">ПРОФИЛИ СЕМЬИ</span><span class="today-label">Аватары детей</span></div><a class="today-button" href="/">К календарю</a></header>
+  <main class="shell profile-shell">
+    <section class="profile-heading"><div><span class="eyebrow">ВАША СЕМЬЯ</span><h1>Профили</h1><p>Выберите аватар или загрузите фотографию.</p></div><button class="primary-button" @click="newProfile">＋ Новый профиль</button></section>
+    <p v-if="error" class="error-banner">{{ error }}</p>
+    <section class="profile-layout">
+      <aside class="profile-list card-surface"><h2>Дети</h2><button v-for="profile in profiles" :key="profile.id" class="profile-option" :class="{selected: selected?.id === profile.id}" @click="select(profile)"><img v-if="profile.avatar" :src="profile.avatar" alt=""><span v-else class="avatar-placeholder">{{ initials(profile.name) }}</span><span>{{ profile.name }}</span><span class="option-arrow">›</span></button><p v-if="!profiles.length" class="muted-copy">Профилей пока нет. Создайте первый.</p></aside>
+      <section v-if="selected" class="profile-editor card-surface">
+        <div class="editor-title"><div><span class="eyebrow">РЕДАКТИРОВАНИЕ</span><h2>{{ selected.name }}</h2></div><div class="saved-avatar"><img v-if="selected.avatar" :src="selected.avatar" alt="Аватар профиля"><span v-else class="avatar-placeholder large">{{ initials(selected.name) }}</span></div></div>
+        <form class="name-form" @submit.prevent="saveName"><label class="field"><span>Имя профиля</span><input v-model.trim="name" maxlength="80" required></label><button class="cancel-button" :disabled="savingName">Сохранить имя</button></form>
+        <div class="divider"></div>
+        <section class="avatar-section">
+          <div class="section-title"><div><h3>Выберите аватар</h3><p>Нажмите на понравившийся вариант.</p></div></div>
+          <div class="avatar-grid">
+            <button v-for="avatar in avatars" :key="avatar.id" type="button" class="avatar-choice" :class="{chosen: selectedAvatarId === avatar.id}" :aria-label="'Выбрать аватар ' + (avatar.index + 1)" :aria-pressed="selectedAvatarId === avatar.id" @click="selectedAvatarId = avatar.id"><img :src="avatar.src" alt=""><span>{{ selectedAvatarId === avatar.id ? 'Выбран' : 'Выбрать' }}</span></button>
+          </div>
+          <div class="avatar-actions"><button class="primary-button" :disabled="savingAvatar || !selectedAvatarId" @click="saveSelectedAvatar">{{ savingAvatar ? 'Сохраняем…' : 'Сохранить аватар' }}</button><button class="cancel-button" :disabled="savingAvatar" @click="$refs.photoInput.click()">Загрузить фотографию</button><input ref="photoInput" class="visually-hidden" type="file" accept="image/*" @change="loadPhoto"></div>
+          <p class="avatar-credit">Аватары созданы библиотекой <a href="https://github.com/multiavatar/Multiavatar" target="_blank" rel="noreferrer">Multiavatar</a>.</p>
+        </section>
+        <section v-if="photoData" class="photo-editor">
+          <div class="section-title"><div><h3>Обрезка фотографии</h3><p>Перетащите фото в круг и настройте масштаб.</p></div></div>
+          <div class="photo-crop-stage" @pointerdown="startCropDrag" @pointermove="moveCropDrag" @pointerup="endCropDrag" @pointercancel="endCropDrag"><img :src="photoData" alt="Предпросмотр обрезки" draggable="false" :style="photoTransform"></div>
+          <label class="zoom-control"><span>Масштаб</span><input v-model.number="photoZoom" type="range" min="1" max="2.5" step="0.01"><span>{{ photoZoom.toFixed(1) }}×</span></label>
+          <div class="avatar-actions"><button class="primary-button" :disabled="savingAvatar" @click="saveCroppedPhoto">{{ savingAvatar ? 'Сохраняем…' : 'Сохранить фотографию' }}</button><button class="cancel-button" :disabled="savingAvatar" @click="discardPhoto">Отмена</button></div>
+        </section>
+        <p v-if="savedMessage" class="success-banner">{{ savedMessage }}</p>
+      </section>
+      <section v-else class="empty-editor card-surface"><span class="empty-mark">✳</span><h2>Создайте профиль ребёнка</h2><p>Здесь можно сохранить аватар и отредактировать имя.</p><button class="primary-button" @click="newProfile">＋ Создать профиль</button></section>
+    </section>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@multiavatar/multiavatar@1.0.7/multiavatar.min.js"></script>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script><script src="/profiles.js"></script>
+</body></html>

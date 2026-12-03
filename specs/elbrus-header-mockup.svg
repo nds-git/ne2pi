@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc">
+  <title id="title">Современный header сайта «Рядом»</title>
+  <desc id="desc">Макет шапки семейного календаря платежей для desktop и mobile.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#23372D" flood-opacity="0.08"/>
+    </filter>
+    <style>
+      text { font-family: 'DM Sans', 'Segoe UI', Arial, sans-serif; }
+      .display { font-family: Manrope, 'Segoe UI', Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1080" fill="#F5F4EF"/>
+  <text x="80" y="74" fill="#26332B" font-size="26" font-weight="700" class="display">Семейный календарь</text>
+  <text x="80" y="105" fill="#888D86" font-size="14">Новая шапка · понятная навигация и один главный шаг</text>
+
+  <text x="80" y="169" fill="#858B83" font-size="11" font-weight="700" letter-spacing="1.8">DESKTOP · 1440 PX</text>
+  <rect x="64" y="188" width="1472" height="112" rx="22" fill="#FFFFFF" filter="url(#shadow)"/>
+
+  <!-- Brand -->
+  <rect x="96" y="220" width="48" height="48" rx="16" fill="#E8F2ED"/>
+  <g fill="#2E715E">
+    <ellipse cx="120" cy="231" rx="5" ry="9"/>
+    <ellipse cx="120" cy="257" rx="5" ry="9"/>
+    <ellipse cx="107" cy="244" rx="9" ry="5"/>
+    <ellipse cx="133" cy="244" rx="9" ry="5"/>
+  </g>
+  <circle cx="120" cy="244" r="4" fill="#D48C70"/>
+  <text x="158" y="249" fill="#252823" font-size="25" font-weight="800" letter-spacing="-1.2" class="display">Рядом<tspan fill="#D48C70">.</tspan></text>
+
+  <!-- Primary navigation -->
+  <rect x="438" y="218" width="178" height="52" rx="15" fill="#EAF3EE"/>
+  <g fill="none" stroke="#2E715E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="458" y="233" width="20" height="19" rx="4"/>
+    <path d="M458 239h20M464 230v6M472 230v6"/>
+  </g>
+  <text x="489" y="250" fill="#2E715E" font-size="14" font-weight="700">Календарь</text>
+  <g fill="none" stroke="#7D847D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="663" cy="244" r="10"/><circle cx="663" cy="240" r="3.5"/><path d="M656 251c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/>
+  </g>
+  <text x="683" y="250" fill="#60675F" font-size="14" font-weight="600">Профили</text>
+
+  <!-- Date context -->
+  <line x1="922" y1="220" x2="922" y2="268" stroke="#ECECE7"/>
+  <circle cx="956" cy="244" r="17" fill="#F5F4EF"/>
+  <path d="M950 239h12v11h-12zM952.5 236v5M959.5 236v5M950 243h12" fill="none" stroke="#6F786F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="984" y="240" fill="#8C918A" font-size="10" font-weight="700" letter-spacing="1">СЕГОДНЯ</text>
+  <text x="984" y="259" fill="#343C35" font-size="13" font-weight="600">Среда, 18 ноября</text>
+
+  <!-- Main CTA -->
+  <rect x="1248" y="218" width="250" height="52" rx="15" fill="#2E715E"/>
+  <circle cx="1277" cy="244" r="11" fill="#FFFFFF" fill-opacity="0.16"/>
+  <path d="M1277 238v12M1271 244h12" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="1300" y="249" fill="#FFFFFF" font-size="14" font-weight="700">Добавить платеж</text>
+
+  <!-- Page context -->
+  <text x="80" y="363" fill="#26332B" font-size="29" font-weight="700" letter-spacing="-1.2" class="display">Ноябрь 2026</text>
+  <rect x="299" y="338" width="38" height="38" rx="12" fill="#FFFFFF" stroke="#E7E8E2"/>
+  <path d="m322 350-6 7 6 7" fill="none" stroke="#626960" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="344" y="338" width="38" height="38" rx="12" fill="#FFFFFF" stroke="#E7E8E2"/>
+  <path d="m359 350 6 7-6 7" fill="none" stroke="#626960" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="398" y="341" width="90" height="33" rx="10" fill="#FFFFFF" stroke="#E7E8E2"/>
+  <text x="423" y="362" fill="#5E655E" font-size="12" font-weight="600">Сегодня</text>
+  <text x="1422" y="360" text-anchor="end" fill="#777D76" font-size="12">● К оплате</text>
+  <circle cx="1512" cy="356" r="4" fill="#6CB094"/>
+  <text x="1524" y="360" fill="#777D76" font-size="12">Оплачено</text>
+
+  <!-- Summary cards, intentionally quiet -->
+  <g>
+    <rect x="80" y="397" width="294" height="92" rx="18" fill="#FFFFFF" stroke="#E9EAE4"/>
+    <rect x="100" y="417" width="46" height="46" rx="15" fill="#F1EEF8"/>
+    <circle cx="123" cy="440" r="10" fill="none" stroke="#776AA0" stroke-width="1.8"/>
+    <path d="M123 434v7l5 3" fill="none" stroke="#776AA0" stroke-width="1.8" stroke-linecap="round"/>
+    <text x="162" y="433" fill="#858A82" font-size="11">Запланировано на месяц</text>
+    <text x="162" y="457" fill="#2A322B" font-size="18" font-weight="700" class="display">— ₽</text>
+
+    <rect x="391" y="397" width="294" height="92" rx="18" fill="#FFFFFF" stroke="#E9EAE4"/>
+    <rect x="411" y="417" width="46" height="46" rx="15" fill="#E8F3ED"/>
+    <path d="m424 440 6 6 13-14" fill="none" stroke="#43866D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="473" y="433" fill="#858A82" font-size="11">Уже оплачено</text>
+    <text x="473" y="457" fill="#2A322B" font-size="18" font-weight="700" class="display">— ₽</text>
+
+    <rect x="702" y="397" width="294" height="92" rx="18" fill="#FFFFFF" stroke="#E9EAE4"/>
+    <rect x="722" y="417" width="46" height="46" rx="15" fill="#FBEFE6"/>
+    <path d="m736 449 11-14M739 435h8v8" fill="none" stroke="#C0805F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="784" y="433" fill="#858A82" font-size="11">Осталось оплатить</text>
+    <text x="784" y="457" fill="#2A322B" font-size="18" font-weight="700" class="display">— ₽</text>
+  </g>
+
+  <!-- Mobile preview -->
+  <text x="1085" y="570" fill="#858B83" font-size="11" font-weight="700" letter-spacing="1.8">MOBILE · 390 PX</text>
+  <rect x="1070" y="592" width="390" height="400" rx="28" fill="#FFFFFF" filter="url(#shadow)"/>
+  <rect x="1070" y="592" width="390" height="84" rx="28" fill="#FFFFFF"/>
+  <rect x="1070" y="648" width="390" height="28" fill="#FFFFFF"/>
+  <rect x="1092" y="610" width="42" height="42" rx="14" fill="#E8F2ED"/>
+  <g fill="#2E715E">
+    <ellipse cx="1113" cy="620" rx="4" ry="7"/><ellipse cx="1113" cy="642" rx="4" ry="7"/>
+    <ellipse cx="1102" cy="631" rx="7" ry="4"/><ellipse cx="1124" cy="631" rx="7" ry="4"/>
+  </g>
+  <circle cx="1113" cy="631" r="3.2" fill="#D48C70"/>
+  <text x="1146" y="638" fill="#252823" font-size="22" font-weight="800" letter-spacing="-1" class="display">Рядом<tspan fill="#D48C70">.</tspan></text>
+  <rect x="1392" y="610" width="46" height="42" rx="14" fill="#2E715E"/>
+  <path d="M1415 622v18M1406 631h18" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <line x1="1092" y1="676" x2="1438" y2="676" stroke="#ECECE7"/>
+  <rect x="1092" y="687" width="165" height="42" rx="13" fill="#EAF3EE"/>
+  <g fill="none" stroke="#2E715E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="1111" y="699" width="17" height="17" rx="3.5"/><path d="M1111 704h17M1116 697v5M1123 697v5"/>
+  </g>
+  <text x="1138" y="710" fill="#2E715E" font-size="12" font-weight="700">Календарь</text>
+  <g fill="none" stroke="#7D847D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="1307" cy="707" r="9"/><circle cx="1307" cy="704" r="3"/><path d="M1301 714c1.2-2.8 3.2-4 6-4s4.8 1.2 6 4"/>
+  </g>
+  <text x="1324" y="711" fill="#60675F" font-size="12" font-weight="600">Профили</text>
+
+  <text x="1092" y="785" fill="#252823" font-size="23" font-weight="700" class="display">Ноябрь 2026</text>
+  <rect x="1092" y="807" width="346" height="57" rx="15" fill="#F8F8F5"/>
+  <circle cx="1117" cy="835" r="13" fill="#EAF3EE"/>
+  <path d="M1112 831h10v9h-10zM1114 828v4M1120 828v4M1112 834h10" fill="none" stroke="#2E715E" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="1140" y="832" fill="#8C918A" font-size="9" font-weight="700" letter-spacing=".8">СЕГОДНЯ</text>
+  <text x="1140" y="848" fill="#343C35" font-size="12" font-weight="600">Среда, 18 ноября</text>
+  <rect x="1092" y="879" width="346" height="54" rx="15" fill="#2E715E"/>
+  <circle cx="1118" cy="906" r="10" fill="#FFFFFF" fill-opacity=".16"/>
+  <path d="M1118 901v10M1113 906h10" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="1138" y="911" fill="#FFFFFF" font-size="13" font-weight="700">Добавить платеж</text>
+
+  <text x="80" y="564" fill="#858B83" font-size="11" font-weight="700" letter-spacing="1.8">ЧТО ИЗМЕНИЛОСЬ</text>
+  <circle cx="91" cy="602" r="4" fill="#2E715E"/>
+  <text x="108" y="607" fill="#596159" font-size="14">Разделы «Календарь» и «Профили» всегда на виду.</text>
+  <circle cx="91" cy="638" r="4" fill="#2E715E"/>
+  <text x="108" y="643" fill="#596159" font-size="14">Текущая дата помогает сориентироваться, не споря с CTA.</text>
+  <circle cx="91" cy="674" r="4" fill="#2E715E"/>
+  <text x="108" y="679" fill="#596159" font-size="14">На mobile остаются бренд, быстрый ввод и компактная навигация.</text>
+</svg>

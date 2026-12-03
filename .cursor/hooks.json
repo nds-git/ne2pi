@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "type": "prompt",
+        "matcher": "([dD]ocker.*(common-postgres|common-network|common_pgdata|docker-common)|[dD]ocker\\s+(volume|system)\\s+(rm|prune)|\\b(dropdb|pg_restore)\\b.*(elbrus|common-postgres|--clean)|\\bpsql\\b.*\\b(drop|truncate)\\b)",
+        "timeout": 15,
+        "failClosed": true,
+        "prompt": "Ты — защитный hook проекта Elbrus. Проверь команду из $ARGUMENTS. Если команда может остановить, удалить или пересоздать общий контейнер common-postgres; изменить сеть common-network или тома common_pgdata/pgdata; удалить данные БД elbrus; либо выполнить глобальную очистку Docker — верни только JSON с permission=ask и коротким user_message на русском, объясняющим конкретный риск. Если команда только читает данные или безопасно создаёт базу/выполняет обычную миграцию, разреши её. Если из-за скрытого скрипта или неясной цели нельзя определить воздействие на общую БД, запроси подтверждение. Для безопасной команды верни только {\"permission\":\"allow\"}. Вывод должен быть корректным JSON без Markdown и других полей, кроме поддерживаемых beforeShellExecution."
+      }
+    ]
+  }
+}

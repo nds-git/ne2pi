@@ -1,0 +1,35 @@
+services:
+  php:
+    container_name: elbrus-1-php-fpm
+    image: elbrus-1-php:8.3-fpm
+    environment:
+      TZ: Europe/Moscow
+    command: ["sh", "-c", "mkdir -p /var/www/html/uploads/candidates /var/www/html/uploads/avatars && exec php-fpm -d upload_max_filesize=10M -d post_max_size=11M"]
+    volumes:
+      - ./:/var/www/html
+      - /mnt/d/Sites/Elbrus/ai/share:/var/www/html/uploads
+    networks:
+      common-network:
+        aliases:
+          - elbrus-1-php
+    expose:
+      - "9000"
+
+  nginx:
+    build:
+      context: .docker/nginx
+    container_name: elbrus-1-nginx
+    ports:
+      - "8079:80"
+    volumes:
+      - ./:/var/www/html
+      - /mnt/d/Sites/Elbrus/ai/share:/var/www/html/uploads:ro
+      - ./.docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+    networks:
+      - common-network
+
+networks:
+  common-network:
+    external: true

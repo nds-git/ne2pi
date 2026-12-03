@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>Календарь занятий и платежей</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="app" v-cloak>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="На главную"><span class="brand-mark">✳</span><span>Рядом<span class="brand-dot">.</span></span></a>
+    <div class="topbar-center"><span class="eyebrow">СЕМЕЙНЫЙ КАЛЕНДАРЬ</span><span class="today-label">{{ todayLabel }}</span></div>
+    <div class="topbar-actions"><a class="today-button" href="/profiles.html">Профили</a><button class="primary-button" @click="openNew()"><span class="plus">＋</span><span>Добавить платеж</span></button></div>
+  </header>
+
+  <main class="shell">
+    <section class="month-heading">
+      <div class="month-controls" style="border: 1px solid red">
+        <button class="icon-button" aria-label="Предыдущий месяц" @click="shiftMonth(-1)">‹</button>
+        <button class="icon-button" aria-label="Следующий месяц" @click="shiftMonth(1)">›</button>
+        <h1>{{ monthLabel }}</h1>
+        <button class="today-button" @click="goToday">Сегодня</button>
+      </div>
+      <div class="legend"><span><i class="legend-dot unpaid"></i>К оплате</span><span><i class="legend-dot paid"></i>Оплачено</span></div>
+    </section>
+
+    <section class="summary-row"style="border: 1px solid red">
+      <article class="summary-card"><span class="summary-icon lavender">◷</span><div><span class="summary-caption">Запланировано на месяц</span><strong>{{ money(totals.planned) }}</strong></div></article>
+      <article class="summary-card"><span class="summary-icon mint">✓</span><div><span class="summary-caption">Уже оплачено</span><strong>{{ money(totals.paid) }}</strong></div></article>
+      <article class="summary-card"><span class="summary-icon peach">↗</span><div><span class="summary-caption">Осталось оплатить</span><strong>{{ money(totals.planned - totals.paid) }}</strong></div></article>
+      <div class="children-filter"><span>Показывать</span><button :class="{active: selectedChild === 'all'}" @click="selectedChild = 'all'">Все дети</button><button v-for="child in children" :key="child" :class="{active: selectedChild === child}" @click="selectedChild = child">{{ child }}</button></div>
+    </section>
+
+    <section class="calendar-card" aria-label="Календарь платежей">
+      <div class="weekdays"><div v-for="day in weekdays" :key="day">{{ day }}</div></div>
+      <div class="calendar-grid" :class="'weeks-' + calendarWeeks.length">
+        <div v-for="cell in calendarCells" :key="cell.key" class="day-cell" :class="{muted: !cell.inMonth, today: cell.isToday}" @click="cell.inMonth && openNew(cell.date)">
+          <div class="day-number"><span>{{ cell.date.getDate() }}</span><span v-if="cell.isToday" class="today-pill">СЕГОДНЯ</span></div>
+          <div class="day-events">
+            <button v-for="entry in entriesForDate(cell.iso)" :key="entry.id" class="event" :class="entry.status" @click.stop="edit(entry)" :title="eventTitle(entry)">
+              <span class="event-dot"></span><span class="event-main"><b>{{ entry.activity }}</b><small>{{ entry.child }} · {{ entry.tutor || 'репетитор не указан' }}</small></span><strong class="event-price">{{ money(entry.amount, false) }}</strong>
+            </button>
+            <button v-if="entriesForDate(cell.iso).length === 0 && cell.inMonth" class="empty-day" @click.stop="openNew(cell.date)">＋ Добавить</button>
+          </div>
+        </div>
+      </div>
+      <div v-if="loading" class="loading-overlay"><span class="spinner"></span>Загружаем календарь…</div>
+    </section>
+    <p v-if="error" class="error-banner">{{ error }}</p>
+    <footer class="calendar-footer"><span><i class="footer-dot"></i>Ваши занятия — в одном месте</span><span>{{ monthEntryCount }} {{ plural(monthEntryCount, ['платеж', 'платежа', 'платежей']) }} в этом месяце</span></footer>
+  </main>
+
+  <div v-if="modalOpen" class="modal-backdrop" @click.self="closeModal" @keydown.esc="closeModal">
+    <section class="modal" role="dialog" aria-modal="true" :aria-label="form.id ? 'Редактировать платеж' : 'Новый платеж'">
+      <div class="modal-top"><div><span class="eyebrow">{{ form.id ? 'ИЗМЕНИТЬ ЗАПИСЬ' : 'НОВАЯ ЗАПИСЬ' }}</span><h2>{{ form.id ? 'Платеж' : 'Добавить платеж' }}</h2></div><button class="icon-button close-button" @click="closeModal" aria-label="Закрыть">×</button></div>
+      <form @submit.prevent="save">
+        <p v-if="modalError" class="form-error">{{ modalError }}</p>
+        <label class="field"><span>Секция или занятие</span><input v-model.trim="form.activity" placeholder="Например, плавание" required maxlength="120"></label>
+        <div class="field-row"><label class="field"><span>Ребенок</span><input v-model.trim="form.child" placeholder="Имя ребенка" required maxlength="80" list="children-options"><datalist id="children-options"><option v-for="child in children" :key="child" :value="child"></option></datalist></label><label class="field"><span>Дата платежа</span><input v-model="form.due_date" type="date" required></label></div>
+        <div class="field-row"><label class="field"><span>Репетитор / преподаватель</span><input v-model.trim="form.tutor" placeholder="Имя преподавателя" maxlength="120"></label><label class="field"><span>Сумма, ₽</span><input v-model.number="form.amount" type="number" min="0" step="0.01" placeholder="0" required></label></div>
+        <label class="field"><span>Заметка <em>необязательно</em></span><textarea v-model.trim="form.notes" rows="2" placeholder="Например, абонемент за ноябрь"></textarea></label>
+        <label v-if="form.id" class="paid-toggle"><input v-model="form.status" type="checkbox" true-value="paid" false-value="unpaid"><span class="toggle-track"></span><span>Этот платеж уже оплачен</span></label>
+        <div class="modal-actions"><button v-if="form.id" class="delete-button" type="button" @click="remove">Удалить</button><span class="action-spacer"></span><button class="cancel-button" type="button" @click="closeModal">Отмена</button><button class="primary-button" type="submit" :disabled="saving">{{ saving ? 'Сохраняем…' : 'Сохранить' }}</button></div>
+      </form>
+    </section>
+  </div>
+</div>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
