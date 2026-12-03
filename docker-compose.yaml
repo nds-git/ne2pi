@@ -4,6 +4,9 @@ services:
     image: elbrus-1-php:8.3-fpm
     environment:
       TZ: Europe/Moscow
+      AI_URL: ${AI_URL:-http://172.18.0.1:3000/v1/completions}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     command: ["sh", "-c", "mkdir -p /var/www/html/uploads/candidates /var/www/html/uploads/avatars && exec php-fpm -d upload_max_filesize=10M -d post_max_size=11M"]
     volumes:
       - ./:/var/www/html

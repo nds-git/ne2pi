@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f6f5f1">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <title>Календарь занятий и платежей</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +21,7 @@
 
   <main class="shell">
     <section class="month-heading">
-      <div class="month-controls" style="border: 1px solid red">
+      <div class="month-controls">
         <button class="icon-button" aria-label="Предыдущий месяц" @click="shiftMonth(-1)">‹</button>
         <button class="icon-button" aria-label="Следующий месяц" @click="shiftMonth(1)">›</button>
         <h1>{{ monthLabel }}</h1>
@@ -29,11 +30,26 @@
       <div class="legend"><span><i class="legend-dot unpaid"></i>К оплате</span><span><i class="legend-dot paid"></i>Оплачено</span></div>
     </section>
 
-    <section class="summary-row"style="border: 1px solid red">
+    <section class="summary-row">
       <article class="summary-card"><span class="summary-icon lavender">◷</span><div><span class="summary-caption">Запланировано на месяц</span><strong>{{ money(totals.planned) }}</strong></div></article>
       <article class="summary-card"><span class="summary-icon mint">✓</span><div><span class="summary-caption">Уже оплачено</span><strong>{{ money(totals.paid) }}</strong></div></article>
       <article class="summary-card"><span class="summary-icon peach">↗</span><div><span class="summary-caption">Осталось оплатить</span><strong>{{ money(totals.planned - totals.paid) }}</strong></div></article>
       <div class="children-filter"><span>Показывать</span><button :class="{active: selectedChild === 'all'}" @click="selectedChild = 'all'">Все дети</button><button v-for="child in children" :key="child" :class="{active: selectedChild === child}" @click="selectedChild = child">{{ child }}</button></div>
+    </section>
+
+    <section class="ai-panel" aria-label="Помощник календаря">
+      <div class="ai-row">
+        <span class="ai-badge" :class="{busy: aiBusy}">AI</span>
+        <input v-model="aiQuery" placeholder="Спросите: «сколько нужно оплатить в декабре», «что запланировано», «добавь плавание Артёму 15 декабря 3000 ₽»" @keydown.enter="askAi" :disabled="aiBusy">
+        <button class="today-button" @click="askAi" :disabled="aiBusy || !aiQuery.trim()">{{ aiBusy ? 'Думаю…' : 'Спросить' }}</button>
+      </div>
+      <p v-if="aiError" class="ai-error">{{ aiError }}</p>
+      <div v-if="aiReply" class="ai-reply">{{ aiReply }}</div>
+      <div v-if="aiAction" class="ai-action">
+        <span>Добавить событие: <b>{{ aiAction.activity }}</b> · {{ aiAction.child }} · {{ aiAction.due_date }} · {{ money(aiAction.amount) }}</span>
+        <button class="primary-button" @click="applyAiAction">Добавить</button>
+        <button class="cancel-button" @click="aiAction = null">Отмена</button>
+      </div>
     </section>
 
     <section class="calendar-card" aria-label="Календарь платежей">
@@ -70,7 +86,7 @@
     </section>
   </div>
 </div>
-<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="/vendor/vue.global.prod.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

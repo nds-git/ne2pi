@@ -8,6 +8,7 @@ createApp({
       today: new Date(now.getFullYear(), now.getMonth(), now.getDate()),
       entries: [], children: [], selectedChild: 'all', loading: false, saving: false,
        modalOpen: false, error: '', modalError: '', weekdays: ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'],
+      aiQuery: '', aiReply: '', aiAction: null, aiError: '', aiBusy: false,
       form: this.emptyForm(),
     };
   },
@@ -55,7 +56,33 @@ createApp({
       finally { this.loading = false; }
     },
     shiftMonth(step) { this.month = new Date(this.month.getFullYear(), this.month.getMonth() + step, 1); },
-    entriesForDate(iso) { return this.visibleEntries.filter(e => e.due_date === iso).sort((a, b) => a.activity.localeCompare(b.activity, 'ru')); },
+    entriesForDate(iso) { return this.visibleEntries.filter(e => e.due_date === iso).sort((a, b) => a.activity.localeCompare(b.activity, "ru")); },
+    async askAi() {
+      const message = this.aiQuery.trim();
+      if (!message || this.aiBusy) return;
+      this.aiBusy = true; this.aiError = ''; this.aiReply = ''; this.aiAction = null;
+      try {
+        const data = await this.request('/ai.php', { method: 'POST', body: JSON.stringify({ message, month: this.monthKey }) });
+        this.aiReply = data.reply || 'Модель не вернула ответ.';
+        this.aiAction = data.action || null;
+      } catch (e) { this.aiError = e.message; }
+      finally { this.aiBusy = false; }
+    },
+    async applyAiAction() {
+      const a = this.aiAction;
+      if (!a) return;
+      this.aiBusy = true; this.aiError = '';
+      try {
+        await this.request('/api.php', { method: 'POST', body: JSON.stringify({
+          child: a.child || '', activity: a.activity || '', tutor: a.tutor || '',
+          amount: Number(a.amount) || 0, due_date: a.due_date || this.isoDate(this.today),
+          status: 'unpaid', notes: a.notes || '',
+        }) });
+        this.aiAction = null; this.aiReply = 'Событие добавлено в календарь.'; this.aiQuery = '';
+        await this.fetchEntries();
+      } catch (e) { this.aiError = e.message; }
+      finally { this.aiBusy = false; }
+    },
     goToday() { this.month = new Date(this.today.getFullYear(), this.today.getMonth(), 1); },
     openNew(date = this.today) { this.error = ''; this.modalError = ''; this.form = { ...this.emptyForm(), due_date: this.isoDate(date), child: this.children[0] || '' }; this.modalOpen = true; },
     edit(entry) { this.error = ''; this.modalError = ''; this.form = { ...entry, amount: Number(entry.amount) }; this.modalOpen = true; },
