@@ -2,14 +2,14 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f6f5f1"><title>Профили семьи — Рядом</title>
+  <meta name="theme-color" content="#f6f5f1"><title>Профили семьи — Go2up AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/profiles.css"><link rel="stylesheet" href="/profile-prompt.css">
 </head>
 <body>
 <div id="app" v-cloak>
-  <header class="topbar"><a class="brand" href="/"><span class="brand-mark">✳</span><span>Рядом<span class="brand-dot">.</span></span></a><div class="topbar-center"><span class="eyebrow">ПРОФИЛИ СЕМЬИ</span><span class="today-label">Аватары детей</span></div><a class="today-button" href="/">К календарю</a></header>
+  <header class="topbar"><a class="brand" href="/"><span class="brand-mark">✳</span><span>Go2up AI<span class="brand-dot">.</span></span></a><div class="topbar-center"><span class="eyebrow">ПРОФИЛИ СЕМЬИ</span><span class="today-label">Аватары детей</span></div><a class="today-button" href="/">К календарю</a></header>
   <main class="shell profile-shell">
     <section class="profile-heading"><div><span class="eyebrow">ВАША СЕМЬЯ</span><h1>Профили</h1><p>Выберите аватар или загрузите фотографию.</p></div><button class="primary-button" @click="newProfile">＋ Новый профиль</button></section>
     <p v-if="error" class="error-banner">{{ error }}</p>

@@ -66,7 +66,7 @@ function buildPrompt(string $message, string $month, array $context): string
     $today = date('Y-m-d');
 
     return <<<PROMPT
-Ты — помощник семейного календаря «Рядом». Отвечай по-русски, кратко и по делу.
+Ты — помощник семейного календаря «Go2up AI». Отвечай по-русски, кратко и по делу.
 Участники семьи: {$persons}.
 Месяц: {$month}.
 Сегодня: {$today}.
