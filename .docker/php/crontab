@@ -1,2 +1,7 @@
-# /var/www/html/script.php - мой функциональный скрипт
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+CRON_TZ=Europe/Moscow
+TZ=Europe/Moscow
 
+# Каждый день в 08:00 по Москве — сводка занятий и платежей в Telegram
+0 8 * * * root cd /var/www/html && /usr/local/bin/php /var/www/html/notify.php >> /var/log/notify.log 2>&1
