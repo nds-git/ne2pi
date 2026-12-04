@@ -12,3 +12,12 @@
 .ai-reply{margin-top:12px;padding:12px 14px;background:#f3f7f5;border-radius:9px;font-size:14px;line-height:1.5;white-space:pre-wrap}
 .ai-action{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border:1px dashed var(--green);border-radius:9px;font-size:13px}
 .ai-action span{flex:1;min-width:200px}
+
+.tg-line{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;gap:12px;flex:0 0 auto;align-self:center;margin:0}
+.tg-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 20px 0 14px;border:0;border-radius:999px;background:#4c8aaa;color:#fff;font:700 14px Manrope,sans-serif;box-shadow:0 6px 16px #4c8aaa40;transition:background .2s,transform .2s}
+.tg-button:hover{background:#3f7d9d;transform:translateY(-1px)}
+.tg-button:disabled{opacity:.65;cursor:default;transform:none}
+.tg-button.busy{animation:pulse 1s infinite}
+.tg-button svg{display:block}
+.tg-status{font-size:13px;color:var(--green);line-height:1.2}
+.tg-status.error{color:var(--red)}

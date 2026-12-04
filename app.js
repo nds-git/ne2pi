@@ -9,6 +9,7 @@ createApp({
       entries: [], children: [], selectedChild: 'all', loading: false, saving: false,
        modalOpen: false, error: '', modalError: '', weekdays: ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'],
       aiQuery: '', aiReply: '', aiAction: null, aiError: '', aiBusy: false,
+      tgBusy: false, tgStatus: '', tgError: false,
       form: this.emptyForm(),
     };
   },
@@ -35,6 +36,7 @@ createApp({
     visibleEntries() { return this.entries.filter(e => this.selectedChild === 'all' || e.child === this.selectedChild); },
     totals() { return this.visibleEntries.reduce((sum, e) => { const value = Number(e.amount); sum.planned += value; if (e.status === 'paid') sum.paid += value; return sum; }, { planned: 0, paid: 0 }); },
     monthEntryCount() { return this.visibleEntries.length; },
+    tgTitle() { return 'Отправить сводку за сегодня в Telegram'; },
   },
   watch: { monthKey() { this.fetchEntries(); } },
   mounted() { this.fetchEntries(); },
@@ -82,6 +84,16 @@ createApp({
         await this.fetchEntries();
       } catch (e) { this.aiError = e.message; }
       finally { this.aiBusy = false; }
+    },
+    async sendTelegramNow() {
+      if (this.tgBusy) return;
+      this.tgBusy = true; this.tgStatus = 'Отправляю…'; this.tgError = false;
+      try {
+        await this.request('/notify.php', { method: 'POST' });
+        this.tgStatus = 'Отправлено в Telegram';
+        setTimeout(() => { this.tgStatus = ''; }, 4000);
+      } catch (e) { this.tgStatus = e.message; this.tgError = true; }
+      finally { this.tgBusy = false; }
     },
     goToday() { this.month = new Date(this.today.getFullYear(), this.today.getMonth(), 1); },
     openNew(date = this.today) { this.error = ''; this.modalError = ''; this.form = { ...this.emptyForm(), due_date: this.isoDate(date), child: this.children[0] || '' }; this.modalOpen = true; },

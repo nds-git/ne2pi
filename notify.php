@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 date_default_timezone_set('Europe/Moscow');
 
+$isWeb = PHP_SAPI !== 'cli';
+
 function loadEnv(string $path): void
 {
     if (!is_file($path)) return;
@@ -24,8 +26,7 @@ function envOr(string $key): string
 {
     $value = getenv($key);
     if ($value === false || $value === '') {
-        fwrite(STDERR, "Не задана переменная окружения $key\n");
-        exit(1);
+        throw new RuntimeException("Не задана переменная окружения $key");
     }
     return $value;
 }
@@ -53,23 +54,44 @@ function money(float $value): string
 
 function buildMessage(array $entries, DateTimeImmutable $today): string
 {
-    $lines = ['О, мой король королей! Сегодня ' . todayLabel($today) . ' запланировано'];
+    $lines = [
+        'О, мой король королей!🫅',
+        '🌟☝️🦾🌈🧞‍♂️🧠⭐️',
+        '🧉Сегодня ' . todayLabel($today) . ' запланировано',
+        '= = = = = = = = = = = = = =',
+    ];
     $total = 0.0;
     $unpaid = 0.0;
     foreach ($entries as $entry) {
         $amount = (float)$entry['amount'];
         $total += $amount;
-        $status = $entry['status'] === 'paid' ? '[оплачено]' : '[оплатить]';
-        if ($entry['status'] !== 'paid') $unpaid += $amount;
-        $lines[] = sprintf('%s %s %s %s', $entry['activity'], $entry['child'], money($amount), $status);
+        if ($entry['status'] === 'paid') {
+            $icon = '✅';
+            $label = '[оплачено]';
+        } else {
+            $icon = '💸';
+            $label = '[оплатить]';
+            $unpaid += $amount;
+        }
+        $lines[] = sprintf('%s %s %s %s %s', $icon, $entry['activity'], $entry['child'], money($amount), $label);
     }
     if (!$entries) {
         $lines[] = 'Сегодня занятий нет.';
     }
-    $tail = 'Итого: ' . money($total);
+    $lines[] = '- - - - - - - - - - - - - - - - - - - -';
+    $tail = '♾️ Итого: ' . money($total);
     if ($unpaid > 0) $tail .= ' (доплатить ' . money($unpaid) . ')';
     $lines[] = $tail;
     return implode("\n", $lines);
+}
+
+function fetchTodayEntries(): array
+{
+    $today = new DateTimeImmutable('today');
+    $pdo = database();
+    $stmt = $pdo->prepare("SELECT child, activity, tutor, amount::float AS amount, to_char(due_date, 'YYYY-MM-DD') AS due_date, status FROM payment_entries WHERE due_date = CAST(:day AS date) ORDER BY due_date, id");
+    $stmt->execute(['day' => $today->format('Y-m-d')]);
+    return [$today, $stmt->fetchAll()];
 }
 
 function sendTelegram(string $token, string $chatId, string $text): void
@@ -105,20 +127,30 @@ function sendTelegram(string $token, string $chatId, string $text): void
 }
 
 try {
-    $token = envOr('TELEGRAM_BOT_TOKEN');
-    $chatId = envOr('TELEGRAM_CHAT_ID');
+    if ($isWeb && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        http_response_code(405);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Метод не поддерживается'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
 
-    $today = new DateTimeImmutable('today');
-    $pdo = database();
-    $stmt = $pdo->prepare("SELECT child, activity, tutor, amount::float AS amount, to_char(due_date, 'YYYY-MM-DD') AS due_date, status FROM payment_entries WHERE due_date = CAST(:day AS date) ORDER BY due_date, id");
-    $stmt->execute(['day' => $today->format('Y-m-d')]);
-    $entries = $stmt->fetchAll();
-
+    [$today, $entries] = fetchTodayEntries();
     $message = buildMessage($entries, $today);
-    sendTelegram($token, $chatId, $message);
+    sendTelegram(envOr('TELEGRAM_BOT_TOKEN'), envOr('TELEGRAM_CHAT_ID'), $message);
 
-    fwrite(STDOUT, $message . "\n");
+    if ($isWeb) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => true, 'sent' => true, 'message' => $message], JSON_UNESCAPED_UNICODE);
+    } else {
+        fwrite(STDOUT, $message . "\n");
+    }
 } catch (Throwable $e) {
-    fwrite(STDERR, 'Ошибка: ' . $e->getMessage() . "\n");
-    exit(1);
+    if ($isWeb) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+    } else {
+        fwrite(STDERR, 'Ошибка: ' . $e->getMessage() . "\n");
+        exit(1);
+    }
 }
